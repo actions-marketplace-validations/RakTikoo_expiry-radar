@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measured results — Expiry Radar by RakTikoo</title>
+<meta name="description" content="Expiry Radar's own numbers, verified from the repository on 2026-11-30: 119 tests passing, 48 fixture cases (17 clean, 24 fault, 7 edge), and zero false positives on the clean and edge cases of its planted corpus — with the caveat stated.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+
+<h1>Measured results</h1>
+
+<p>These are Expiry Radar's own numbers, taken from the
+<a href="https://github.com/RakTikoo/expiry-radar">repository</a> and
+re-verified by running its test suite on 2026-11-30
+(Expiry Radar 0.3.1, the current release).</p>
+
+<h2>The test suite</h2>
+
+<pre><code>$ python3 run_tests.py
+Ran 119 tests — OK</code></pre>
+
+<p>119 tests, all passing. The suite covers the eight artefact kinds
+the scanner reads (certificates, JWTs, hardcoded dates, epoch values,
+JWK/JWKS <code>exp</code>, OpenSSL text output, PKCS#12 / PKCS#7
+containers, embedded certificates), the text, JSON and SARIF reports,
+and the CLI's exit codes.</p>
+
+<h2>The fixture corpus</h2>
+
+<table>
+  <tr><th>Case set</th><th>Cases</th><th>Requirement</th></tr>
+  <tr><td>Clean</td><td>17</td><td>Artefacts that are safe, or shaped like traps — renewal-history dates, changelog dates, epoch lookalikes — must produce no findings.</td></tr>
+  <tr><td>Fault</td><td>24</td><td>Expired or expiring artefacts of every kind must be found and classified correctly.</td></tr>
+  <tr><td>Edge</td><td>7</td><td>Malformed JWTs and PEM blocks, an encrypted PKCS#12, a huge file: each must be reported honestly (a warning, or listed unscanned), never silently passed.</td></tr>
+</table>
+
+<p>On the corpus the project's
+<a href="https://github.com/RakTikoo/expiry-radar/blob/main/ANALYSIS.md">analysis document</a>
+measures, false positives on the clean and edge cases are
+<strong>0</strong>.</p>
+
+<h2>The caveat, stated plainly</h2>
+
+<p>That corpus is <em>planted and self-authored</em>: the fixtures were
+written by the same project that wrote the scanner, so a clean score
+shows the scanner does what it was designed to do — it is not
+independent evidence about arbitrary repos in the wild. No
+wild-corpus precision or recall figure exists for this tool, and none
+is claimed. The design choices that trade recall for precision
+(expiry-semantic keys only, documentation files exempt, unrelated
+timestamps never flagging) are written down in the analysis document,
+with the reasoning.</p>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/expiry-radar">Expiry Radar by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>
