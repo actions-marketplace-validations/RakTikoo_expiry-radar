@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check for expiring certificates before they break — Expiry Radar by RakTikoo</title>
+<meta name="description" content="Certificates, JWTs and hardcoded valid-until dates committed to a repo expire on a date that is knowable today. Expiry Radar scans a repo locally and reports days-to-expiry per item, before the outage or the red CI run.">
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.55; color: #1a1a1a; max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+  h1 { font-size: 1.7rem; line-height: 1.25; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; }
+  code { background: #f0f0f0; padding: 0.1em 0.3em; border-radius: 3px; font-size: 0.92em; }
+  pre { background: #f6f6f6; padding: 0.8rem 1rem; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; padding: 0; }
+  table { border-collapse: collapse; margin: 1rem 0; }
+  th, td { border: 1px solid #ccc; padding: 0.35rem 0.7rem; text-align: left; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #ddd; font-size: 0.9rem; color: #555; }
+  a { color: #0b5cad; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Expiry Radar by RakTikoo",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "sameAs": "https://github.com/RakTikoo/expiry-radar"
+}
+</script>
+</head>
+<body>
+
+<h1>Check for expiring certificates before they break things</h1>
+
+<p><strong>An expired certificate outage is a date that was knowable in
+advance.</strong> The same is true of the test fixture certificate that
+turns a suite red on a random Tuesday, the committed JWT whose
+<code>exp</code> passed last year, and the hardcoded "valid until" date
+in a fixture file. The dates are already sitting in the repo — nobody
+re-reads them.</p>
+
+<p><a href="https://github.com/RakTikoo/expiry-radar">Expiry Radar</a>
+walks a repo's files, parses the expiry dates that are already there,
+and reports days-to-expiry per item. It is a single Python file,
+standard library only: no network, no account, no token, and scanned
+files are read as bytes and never executed.</p>
+
+<h2>What it finds</h2>
+
+<table>
+  <tr><th>Artefact</th><th>How it is read</th></tr>
+  <tr><td>X.509 certificates</td><td>PEM blocks anywhere in a text file (chains included) and whole-file DER certs; subject and issuer reported. Signatures are not checked — irrelevant to expiry.</td></tr>
+  <tr><td>Committed JWTs</td><td>The <code>exp</code> claim. The token is never printed in full, and <code>iss</code> / <code>sub</code> / <code>aud</code> are never printed at all.</td></tr>
+  <tr><td>Hardcoded valid-until dates</td><td>ISO dates that are the value of an expiry-semantic key, and lone dates on validity-cue lines in fixture-ish paths.</td></tr>
+  <tr><td>Epoch expiry values</td><td>Epoch-seconds that are the value of an expiry key (<code>exp</code>, <code>expires_at</code>, <code>valid_until</code>, …). Durations and unrelated timestamps never flag.</td></tr>
+  <tr><td>JWK / JWKS <code>exp</code></td><td>Classified like a JWT <code>exp</code>; key material is never printed.</td></tr>
+  <tr><td>OpenSSL text output</td><td>Committed <code>notAfter=</code> and <code>Not After :</code> lines. <code>notBefore</code> never flags.</td></tr>
+  <tr><td>Certificate containers</td><td>Every certificate inside PKCS#12 and PKCS#7 files, classified like a standalone cert.</td></tr>
+  <tr><td>Embedded certificates</td><td>A bare base64 string that decodes to one complete X.509 certificate, and PEM blocks carried as JSON string literals.</td></tr>
+</table>
+
+<p>Changelog and documentation files are exempt for every kind — a 2019
+date in a changelog is history, not a time-bomb — and suppressed
+findings are counted in the JSON report, never silently dropped.</p>
+
+<h2>Install</h2>
+
+<p>Expiry Radar is a single file, Python 3.9+, nothing to install:</p>
+
+<pre><code>curl -O https://raw.githubusercontent.com/RakTikoo/expiry-radar/v0.3.1/expiry_radar.py
+python3 expiry_radar.py /path/to/repo</code></pre>
+
+<p>Or as a command:</p>
+
+<pre><code>pip install git+https://github.com/RakTikoo/expiry-radar
+expiry-radar /path/to/repo</code></pre>
+
+<p>Other routes — pipx, uv, Homebrew, Scoop, and a GitHub Action that
+keeps one living tracking issue per repo — are in the
+<a href="https://github.com/RakTikoo/expiry-radar">repository</a>.</p>
+
+<h2>Exit codes</h2>
+
+<table>
+  <tr><th>Exit code</th><th>Meaning</th></tr>
+  <tr><td>0</td><td>Clean — nothing expired or expiring within the window.</td></tr>
+  <tr><td>1</td><td>Something expiring within <code>--days</code> (default 90).</td></tr>
+  <tr><td>2</td><td>Something already expired.</td></tr>
+  <tr><td>3</td><td>Usage error. Never a finding — CI should treat 3 as a broken invocation, not as expiry.</td></tr>
+</table>
+
+<h2>Guides</h2>
+
+<ul>
+  <li><a href="check-for-expiring-certificates.html">How to check a repo for expiring certificates and tokens</a> — a worked scan with real output, plus the <code>--now</code> "what breaks by New Year?" run.</li>
+  <li><a href="numbers.html">Measured results</a> — the test suite, the fixture corpus, and the false-positive numbers with their caveat.</li>
+</ul>
+
+<h2>What this is not</h2>
+
+<ul>
+  <li><strong>It does not monitor live services.</strong> It reads what is committed in a repo; it does not connect to your servers or check a certificate in production.</li>
+  <li><strong>It does not verify signatures.</strong> For certificates and JWTs it answers "when does it stop working", not "is it authentic".</li>
+  <li><strong>Password-encrypted PKCS#12 contents cannot be read</strong> without the password — the scan reports the container with a warning ("expiry not checked") instead of passing it silently.</li>
+  <li><strong>Some files are listed as unscanned, never silently passed</strong> — files over 5 MiB, symlinks, and binary files that are not whole-file DER certificates.</li>
+</ul>
+
+<footer>
+  <p><a href="https://github.com/RakTikoo/expiry-radar">Expiry Radar by RakTikoo</a> — free and open source (MIT)</p>
+</footer>
+
+</body>
+</html>
