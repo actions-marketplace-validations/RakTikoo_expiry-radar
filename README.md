@@ -1,5 +1,7 @@
 # ⏰ Expiry Radar — find certificates and tokens in your repo that will expire
 
+<p align="center"><img src="docs/icon.png" width="120" alt="Expiry Radar icon"></p>
+
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/RakTikoo/expiry-radar)
 
 [![Tests](https://github.com/RakTikoo/expiry-radar/actions/workflows/tests.yml/badge.svg)](https://github.com/RakTikoo/expiry-radar/actions/workflows/tests.yml)
@@ -56,10 +58,10 @@ nobody runs.
 ## Install & run
 
 Expiry Radar is a single file, Python 3.9+, nothing to install.
-Get the file (pinned to the v0.3.1 release):
+Get the file (pinned to the v0.3.2 release):
 
 ```bash
-curl -O https://raw.githubusercontent.com/RakTikoo/expiry-radar/v0.3.1/expiry_radar.py
+curl -O https://raw.githubusercontent.com/RakTikoo/expiry-radar/v0.3.2/expiry_radar.py
 python3 expiry_radar.py /path/to/repo
 ```
 
@@ -76,6 +78,13 @@ The same command via pipx or uv:
 ```bash
 pipx install git+https://github.com/RakTikoo/expiry-radar
 uv tool install git+https://github.com/RakTikoo/expiry-radar
+```
+
+Or with Nix (this repo is a flake):
+
+```bash
+nix run github:RakTikoo/expiry-radar
+nix profile install github:RakTikoo/expiry-radar
 ```
 
 ```bash
@@ -213,7 +222,7 @@ repo ships one for its own test corpus.
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: RakTikoo/expiry-radar@v0.3.1
+- uses: RakTikoo/expiry-radar@v0.3.2
 ```
 
 Or copy [`examples/expiry-radar.yml`](examples/expiry-radar.yml) into

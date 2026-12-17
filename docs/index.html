@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" href="icon.png">
 <title>Check for expiring certificates before they break — Expiry Radar by RakTikoo</title>
 <meta name="description" content="Certificates, JWTs and hardcoded valid-until dates committed to a repo expire on a date that is knowable today. Expiry Radar scans a repo locally and reports days-to-expiry per item, before the outage or the red CI run.">
 <style>
@@ -68,7 +69,7 @@ findings are counted in the JSON report, never silently dropped.</p>
 
 <p>Expiry Radar is a single file, Python 3.9+, nothing to install:</p>
 
-<pre><code>curl -O https://raw.githubusercontent.com/RakTikoo/expiry-radar/v0.3.1/expiry_radar.py
+<pre><code>curl -O https://raw.githubusercontent.com/RakTikoo/expiry-radar/v0.3.2/expiry_radar.py
 python3 expiry_radar.py /path/to/repo</code></pre>
 
 <p>Or as a command:</p>
